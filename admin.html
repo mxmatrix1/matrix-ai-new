@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATRIX Admin Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f4f5f9;color:#202033}
+header{background:#111827;color:white;padding:22px}
+header h2{letter-spacing:2px}
+header p{color:#aab4c5;margin-top:5px}
+main{padding:20px;max-width:900px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:20px;border-radius:14px;box-shadow:0 3px 15px #0000000c}
+.card p{color:#777;font-size:13px}
+.card h2{font-size:28px;margin-top:10px}
+section{background:white;padding:20px;border-radius:14px;margin-top:18px}
+h3{margin-bottom:15px}
+input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:7px 0;font-size:15px}
+button{background:#111827;color:white;border:0;font-weight:bold}
+.notice{background:#fff4d6;padding:14px;border-radius:10px;margin-top:15px;font-size:13px}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>MATRIX ADMIN</h2>
+<p>Website Management Dashboard</p>
+</header>
+
+<main>
+<div class="grid">
+<div class="card">
+<p>Total Visitors</p>
+<h2 id="visitors">--</h2>
+</div>
+<div class="card">
+<p>Registered Users</p>
+<h2 id="users">--</h2>
+</div>
+<div class="card">
+<p>Pending Payments</p>
+<h2 id="pending">--</h2>
+</div>
+<div class="card">
+<p>Approved Payments</p>
+<h2 id="approved">--</h2>
+</div>
+</div>
+
+<section>
+<h3>Payment Management</h3>
+<input id="email" type="email" placeholder="Customer email">
+<input id="amount" type="number" placeholder="Payment amount (BDT)">
+<select id="method">
+<option>bKash</option>
+<option>Nagad</option>
+<option>Payment Gateway</option>
+</select>
+<input id="transaction" placeholder="Transaction ID">
+<button onclick="addPayment()">Add Payment Request</button>
+<div id="payments"></div>
+</section>
+
+<section>
+<h3>Admin Wallet</h3>
+<h2 id="balance">৳0.00</h2>
+<p>Verified collections (demo display)</p>
+<div class="notice">
+Actual money is not held in this dashboard. Real payment verification and withdrawals require a payment provider integration.
+</div>
+</section>
+
+<footer>MATRIX AI • ADMIN DASHBOARD</footer>
+</main>
+
+<script>
+let requests=[];
+
+function render(){
+document.getElementById("pending").textContent=
+requests.filter(x=>x.status==="Pending").length;
+
+document.getElementById("approved").textContent=
+requests.filter(x=>x.status==="Approved").length;
+
+let total=requests
+.filter(x=>x.status==="Approved")
+.reduce((sum,x)=>sum+x.amount,0);
+
+document.getElementById("balance").textContent=
+"৳"+total.toFixed(2);
+
+document.getElementById("payments").innerHTML=
+requests.map((x,i)=>`
+<div style="padding:14px;border-top:1px solid #ddd;margin-top:12px">
+<b>${escapeHTML(x.email)}</b>
+<p>৳${x.amount} • ${escapeHTML(x.method)}</p>
+<p>Transaction: ${escapeHTML(x.transaction)}</p>
+<p>Status: ${x.status}</p>
+<button onclick="setStatus(${i},'Approved')">Approve</button>
+<button onclick="setStatus(${i},'Rejected')"
+style="background:#b42318">Reject</button>
+</div>`).join("");
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function addPayment(){
+let email=document.getElementById("email").value.trim();
+let amount=Number(document.getElementById("amount").value);
+let method=document.getElementById("method").value;
+let transaction=document.getElementById("transaction").value.trim();
+
+if(!email||!Number.isFinite(amount)||amount<=0||!transaction){
+alert("Enter all payment details.");
+return;
+}
+
+requests.push({
+email,amount,method,transaction,status:"Pending"
+});
+
+document.getElementById("email").value="";
+document.getElementById("amount").value="";
+document.getElementById("transaction").value="";
+render();
+}
+
+function setStatus(i,status){
+if(status==="Approved"){
+if(!confirm("Have you independently verified this payment?"))return;
+}
+requests[i].status=status;
+render();
+}
+
+render();
+</script>
+</body>
+</html>
