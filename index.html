@@ -83,7 +83,7 @@ button{cursor:pointer;border:0}
 .delete-confirm{background:#dc3545;color:white}
 .delete-cancel{background:#f1edff;color:#6845ce}
 .payment-option{display:flex;align-items:center;gap:15px;width:100%;padding:17px;margin:12px 0;background:white;border:1px solid #eee;border-radius:14px;text-align:left;font-weight:bold}
-.payment-logo{width:48px;height:48px;object-fit:contain;flex-shrink:0;border-radius:8px}
+.payment-logo{width:52px;height:52px;object-fit:contain;flex-shrink:0;border-radius:8px;background:#fff;padding:3px}
 .loading{color:#888;font-style:italic}
 @media(max-width:700px){
 .sidebar{position:fixed;left:-280px;top:0;bottom:0;box-shadow:5px 0 25px #0001}
@@ -588,7 +588,7 @@ function selectPlan(name,period){
  showPage("payment");
 }
 
-/* PAYMENT PAGE WITH LOGOS */
+/* PAYMENT PAGE WITH VERIFIED LOGOS */
 
 function renderPaymentPage(){
  const price=PRICES[selectedPlan][selectedPeriod];
@@ -603,17 +603,15 @@ function renderPaymentPage(){
 
  <button class="payment-option" onclick="choosePayment('Nagad')">
   <img class="payment-logo"
-   src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9c/Nagad_Logo.svg/128px-Nagad_Logo.svg.png"
-   alt="Nagad logo"
-   onerror="this.style.display='none'">
+   src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/nagad.png"
+   alt="Nagad logo">
   <span>Nagad</span>
  </button>
 
  <button class="payment-option" onclick="choosePayment('bKash')">
   <img class="payment-logo"
-   src="https://upload.wikimedia.org/wikipedia/en/thumb/5/5e/BKash_Logo.svg/128px-BKash_Logo.svg.png"
-   alt="bKash logo"
-   onerror="this.style.display='none'">
+   src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png"
+   alt="bKash logo">
   <span>bKash</span>
  </button>
 
