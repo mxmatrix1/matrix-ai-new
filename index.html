@@ -83,6 +83,7 @@ button{cursor:pointer;border:0}
 .delete-confirm{background:#dc3545;color:white}
 .delete-cancel{background:#f1edff;color:#6845ce}
 .payment-option{display:flex;align-items:center;gap:15px;width:100%;padding:17px;margin:12px 0;background:white;border:1px solid #eee;border-radius:14px;text-align:left;font-weight:bold}
+.payment-logo{width:48px;height:48px;object-fit:contain;flex-shrink:0;border-radius:8px}
 .loading{color:#888;font-style:italic}
 @media(max-width:700px){
 .sidebar{position:fixed;left:-280px;top:0;bottom:0;box-shadow:5px 0 25px #0001}
@@ -94,7 +95,6 @@ button{cursor:pointer;border:0}
 
 <body>
 <div class="app">
-
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
 <div class="delete-overlay" id="deleteOverlay">
@@ -144,7 +144,6 @@ button{cursor:pointer;border:0}
   <span>Photo attached</span>
   <button class="remove-image" onclick="removeSelectedImage()">✕</button>
  </div>
-
  <div class="inputbox">
   <div class="attach-wrap">
    <button class="attach-btn" onclick="toggleAttachMenu()">＋</button>
@@ -153,10 +152,8 @@ button{cursor:pointer;border:0}
     <button class="attach-option" onclick="openCamera()">▣ Camera</button>
    </div>
   </div>
-
   <input type="file" id="galleryInput" accept="image/*" hidden onchange="handleImage(event)">
   <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="handleImage(event)">
-
   <textarea id="prompt" placeholder="Message MATRIX..." rows="1"
    onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
   <button class="send" id="sendButton" onclick="sendMessage()">➤</button>
@@ -186,20 +183,15 @@ function saveStorage(key,value){
  try{
   localStorage.setItem(key,JSON.stringify(value));
   return true;
- }catch(e){
-  console.error(e);
-  return false;
- }
+ }catch(e){console.error(e);return false}
 }
 
 let chats=readStorage("banglaGPTChats",[]);
 if(!Array.isArray(chats))chats=[];
-
 let activeChatId=null;
 let showAllChats=false;
 let plan=localStorage.getItem("banglaGPTPlan")||"Free";
 if(!LIMITS[plan])plan="Free";
-
 let usage=readStorage("matrixUsage",null);
 let selectedPlan="Pro";
 let selectedPeriod="monthly";
@@ -272,12 +264,10 @@ function toggleAllHistory(){
 function renderHistory(){
  historyBox.innerHTML="";
  const visible=showAllChats?chats:chats.slice(0,5);
-
  visible.forEach(chat=>{
   const item=document.createElement("div");
   item.className="chat-item"+(String(chat.id)===String(activeChatId)?" active":"");
   item.textContent=chat.title||"New Chat";
-
   let timer=null;
   item.addEventListener("touchstart",()=>{
    timer=setTimeout(()=>{
@@ -285,21 +275,17 @@ function renderHistory(){
     document.getElementById("deleteOverlay").classList.add("show");
    },1200);
   },{passive:true});
-
   ["touchend","touchmove","touchcancel"].forEach(type=>{
    item.addEventListener(type,()=>clearTimeout(timer),{passive:true});
   });
-
   item.addEventListener("contextmenu",e=>{
    e.preventDefault();
    pendingDeleteId=chat.id;
    document.getElementById("deleteOverlay").classList.add("show");
   });
-
   item.onclick=()=>openChat(chat.id);
   historyBox.appendChild(item);
  });
-
  const toggle=document.getElementById("historyToggle");
  toggle.style.display=chats.length>5?"block":"none";
  toggle.textContent=showAllChats?"Show Latest 5 ↑":"View All Chats ↓";
@@ -328,12 +314,10 @@ function renderMessages(){
  const chat=currentChat();
  if(!chat)return;
  if(!Array.isArray(chat.messages))chat.messages=[];
-
  chat.messages.forEach(message=>{
   const div=document.createElement("div");
   div.className="message "+(message.role==="user"?"user":"bot");
   div.appendChild(document.createTextNode(message.text||""));
-
   if(message.image){
    const img=document.createElement("img");
    img.src=message.image;
@@ -341,11 +325,9 @@ function renderMessages(){
    img.alt="Uploaded image";
    div.appendChild(img);
   }
-
   if(message.role==="assistant"){
    const actions=document.createElement("div");
    actions.className="response-actions";
-
    const copy=document.createElement("button");
    copy.className="action-btn";
    copy.title="Copy";
@@ -356,7 +338,6 @@ function renderMessages(){
      navigator.clipboard.writeText(text).then(()=>alert("Copied!")).catch(()=>fallbackCopy(text));
     }else fallbackCopy(text);
    };
-
    const like=document.createElement("button");
    like.className="action-btn"+(message.feedback==="like"?" selected":"");
    like.title="Like";
@@ -365,7 +346,6 @@ function renderMessages(){
     message.feedback=message.feedback==="like"?null:"like";
     saveChats();renderMessages();
    };
-
    const dislike=document.createElement("button");
    dislike.className="action-btn"+(message.feedback==="dislike"?" selected":"");
    dislike.title="Dislike";
@@ -374,11 +354,9 @@ function renderMessages(){
     message.feedback=message.feedback==="dislike"?null:"dislike";
     saveChats();renderMessages();
    };
-
    actions.append(copy,like,dislike);
    div.appendChild(actions);
   }
-
   messages.appendChild(div);
  });
  content.scrollTop=content.scrollHeight;
@@ -410,7 +388,6 @@ function openCamera(){
 function handleImage(event){
  const file=event.target.files[0];
  if(!file)return;
-
  if(!file.type.startsWith("image/")){
   alert("Please select an image.");
   event.target.value="";
@@ -421,21 +398,17 @@ function handleImage(event){
   event.target.value="";
   return;
  }
-
  const url=URL.createObjectURL(file);
  const img=new Image();
-
  img.onload=()=>{
   const max=1200;
   let w=img.width,h=img.height;
   const scale=Math.min(1,max/w,max/h);
   w=Math.round(w*scale);
   h=Math.round(h*scale);
-
   const canvas=document.createElement("canvas");
   canvas.width=w;canvas.height=h;
   canvas.getContext("2d").drawImage(img,0,0,w,h);
-
   selectedImage=canvas.toDataURL("image/jpeg",0.75);
   document.getElementById("previewImage").src=selectedImage;
   document.getElementById("imagePreview").classList.remove("hidden");
@@ -448,7 +421,6 @@ function handleImage(event){
  img.src=url;
  event.target.value="";
 }
-
 function removeSelectedImage(){
  selectedImage=null;
  document.getElementById("imagePreview").classList.add("hidden");
@@ -459,8 +431,7 @@ function removeSelectedImage(){
 
 function initUsage(){
  const valid=usage&&typeof usage.start==="number"&&
-  Date.now()>=usage.start&&Date.now()-usage.start<RESET_TIME;
-
+ Date.now()>=usage.start&&Date.now()-usage.start<RESET_TIME;
  if(!valid){
   usage={start:Date.now(),count:0};
   saveStorage("matrixUsage",usage);
@@ -468,14 +439,12 @@ function initUsage(){
  usage.count=Math.max(0,Number(usage.count)||0);
  return usage;
 }
-
 function recordUsage(amount){
  initUsage();
  usage.count+=Math.max(0,Number(amount)||0);
  saveStorage("matrixUsage",usage);
  updateUsageDisplay();
 }
-
 function updateUsageDisplay(){
  initUsage();
  const limit=LIMITS[plan]||LIMITS.Free;
@@ -484,107 +453,62 @@ function updateUsageDisplay(){
  const bar=document.getElementById("usageBar");
  const remaining=document.getElementById("usageRemaining");
  const reset=document.getElementById("usageReset");
-
  if(text)text.textContent=count.toLocaleString()+" / "+limit.toLocaleString()+" characters";
  if(bar)bar.style.width=Math.min(100,count/limit*100)+"%";
  if(remaining)remaining.textContent=Math.max(0,limit-count).toLocaleString()+" characters remaining";
-
  if(reset){
   const left=Math.max(0,RESET_TIME-(Date.now()-usage.start));
   reset.textContent="Resets in "+Math.floor(left/3600000)+"h "+Math.floor(left%3600000/60000)+"m";
  }
 }
 
-/* REAL OPENAI BACKEND CONNECTION */
+/* OPENAI BACKEND */
 
 async function sendMessage(){
  if(isSending)return;
-
  const text=promptBox.value.trim();
  if(!text&&!selectedImage)return;
-
  initUsage();
  const limit=LIMITS[plan]||LIMITS.Free;
-
  if(usage.count>=limit){
   alert("Your usage limit has been reached.");
   return;
  }
-
  if(!currentChat())newChat();
  const chat=currentChat();
-
  const messageText=text||"Please analyze this image.";
  const imageToSend=selectedImage;
-
- const userMessage={
-  role:"user",
-  text:messageText,
-  image:imageToSend||null
- };
-
+ const userMessage={role:"user",text:messageText,image:imageToSend||null};
  chat.messages.push(userMessage);
  if(chat.messages.length===1)chat.title=messageText.slice(0,35);
-
- const assistantMessage={
-  role:"assistant",
-  text:"MATRIX is thinking...",
-  loading:true
- };
-
+ const assistantMessage={role:"assistant",text:"MATRIX is thinking...",loading:true};
  chat.messages.push(assistantMessage);
-
  promptBox.value="";
  removeSelectedImage();
  welcome.classList.add("hidden");
  saveChats();
  renderHistory();
  renderMessages();
-
  isSending=true;
  sendButton.disabled=true;
  sendButton.textContent="...";
-
  try{
   const response=await fetch("/api/chat",{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json"
-   },
-   body:JSON.stringify({
-    message:messageText,
-    image:imageToSend||null
-   })
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:messageText,image:imageToSend||null})
   });
-
   let data;
-  try{
-   data=await response.json();
-  }catch(e){
-   throw new Error("The server returned an invalid response. Check your Vercel deployment.");
-  }
-
-  if(!response.ok){
-   throw new Error(data.error||"Backend error: HTTP "+response.status);
-  }
-
-  if(!data.reply){
-   throw new Error("The AI did not return a response.");
-  }
-
+  try{data=await response.json();}
+  catch(e){throw new Error("The server returned an invalid response. Check your Vercel deployment.");}
+  if(!response.ok)throw new Error(data.error||"Backend error: HTTP "+response.status);
+  if(!data.reply)throw new Error("The AI did not return a response.");
   assistantMessage.text=data.reply;
   assistantMessage.loading=false;
-
   recordUsage(messageText.length+data.reply.length);
-
  }catch(error){
   console.error("MATRIX API ERROR:",error);
-
-  assistantMessage.text=
-   "Sorry! MATRIX could not connect to its AI server.\n\nError: "+
-   (error.message||"Unknown connection error")+
-   "\n\nPlease try again.";
-
+  assistantMessage.text="Sorry! MATRIX could not connect to its AI server.\n\nError: "+(error.message||"Unknown connection error")+"\n\nPlease try again.";
   assistantMessage.loading=false;
  }finally{
   isSending=false;
@@ -604,13 +528,11 @@ function showPage(page){
  welcome.classList.add("hidden");
  messages.innerHTML="";
  content.innerHTML="";
-
  if(page==="membership")renderMembershipPage();
  if(page==="payment")renderPaymentPage();
  if(page==="usage")renderUsagePage();
  if(page==="profile")renderProfilePage();
 }
-
 function pageBackButton(){
  return '<button class="back" onclick="goHome()">← Back to Home</button>';
 }
@@ -629,13 +551,11 @@ function renderMembershipPage(){
  </div>`;
  renderPlans("monthly");
 }
-
 function renderPlans(period){
  selectedPeriod=period;
  const box=document.getElementById("plans");
  if(!box)return;
  box.innerHTML="";
-
  ["Free","Pro","Plus"].forEach(name=>{
   const price=name==="Free"?0:PRICES[name][period];
   const card=document.createElement("div");
@@ -655,7 +575,6 @@ function renderPlans(period){
   box.appendChild(card);
  });
 }
-
 function selectPlan(name,period){
  if(name==="Free"){
   plan="Free";
@@ -669,7 +588,7 @@ function selectPlan(name,period){
  showPage("payment");
 }
 
-/* PAYMENT DEMO */
+/* PAYMENT PAGE WITH LOGOS */
 
 function renderPaymentPage(){
  const price=PRICES[selectedPlan][selectedPeriod];
@@ -681,14 +600,31 @@ function renderPaymentPage(){
  <p class="info">Billing: ${selectedPeriod}</p>
  <div class="card">
  <h3>Total: ৳${price.toFixed(2)}</h3>
- <button class="payment-option" onclick="choosePayment('Nagad')">🟠 Nagad</button>
- <button class="payment-option" onclick="choosePayment('bKash')">🩷 bKash</button>
- <button class="payment-option" onclick="choosePayment('Others')">＋ Others</button>
+
+ <button class="payment-option" onclick="choosePayment('Nagad')">
+  <img class="payment-logo"
+   src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9c/Nagad_Logo.svg/128px-Nagad_Logo.svg.png"
+   alt="Nagad logo"
+   onerror="this.style.display='none'">
+  <span>Nagad</span>
+ </button>
+
+ <button class="payment-option" onclick="choosePayment('bKash')">
+  <img class="payment-logo"
+   src="https://upload.wikimedia.org/wikipedia/en/thumb/5/5e/BKash_Logo.svg/128px-BKash_Logo.svg.png"
+   alt="bKash logo"
+   onerror="this.style.display='none'">
+  <span>bKash</span>
+ </button>
+
+ <button class="payment-option" onclick="choosePayment('Others')">
+  <span style="font-size:28px">＋</span>
+  <span>Others</span>
+ </button>
  </div>
  <p class="info">Demo only. No payment is collected.</p>
  </div>`;
 }
-
 function choosePayment(method){
  alert("You selected "+method+". This is a demo only. No payment was made.");
 }
@@ -732,7 +668,6 @@ function renderProfilePage(){
  </div>`;
  document.getElementById("nicknameDisplay").textContent=nickname;
 }
-
 function changeNickname(){
  const nick=prompt("Enter your nickname:");
  if(nick&&nick.trim()){
@@ -741,7 +676,6 @@ function changeNickname(){
   renderProfilePage();
  }
 }
-
 function accountPage(){
  alert("Login and signup are currently demo-only.");
 }
@@ -754,11 +688,9 @@ function setupAccount(){
   welcome.querySelector("h1").textContent="Welcome to MATRIX, "+nickname+"!";
  }
 }
-
 setupAccount();
 renderHistory();
 initUsage();
-
 if(chats.length>0){
  activeChatId=chats[0].id;
  renderHistory();
@@ -768,7 +700,7 @@ if(chats.length>0){
  welcome.classList.remove("hidden");
 }
 
-/* MATRIX PWA SERVICE WORKER */
+/* SERVICE WORKER */
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
