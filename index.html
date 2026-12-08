@@ -10,11 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>MATRIX</title>
-
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f7f8fc;color:#202033}
@@ -92,11 +90,9 @@ button{cursor:pointer;border:0}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
-
 <div class="delete-overlay" id="deleteOverlay">
  <div class="delete-modal">
   <h3>Delete this chat?</h3>
@@ -107,7 +103,6 @@ button{cursor:pointer;border:0}
   </div>
  </div>
 </div>
-
 <aside class="sidebar" id="sidebar">
  <div class="brand">MATRIX</div>
  <button class="newchat" onclick="newChat()">＋ New Chat</button>
@@ -122,14 +117,12 @@ button{cursor:pointer;border:0}
   <button class="sidebtn" onclick="showPage('profile')">⚙ Account Settings</button>
  </div>
 </aside>
-
 <main class="main">
 <header class="topbar">
  <button class="menu" onclick="toggleSidebar()">☰</button>
  <div class="topbrand">MATRIX</div>
  <button class="account" onclick="showPage('profile')">Account</button>
 </header>
-
 <section class="content" id="content">
  <div class="welcome" id="welcome">
   <h1>Welcome to <span class="gradient">MATRIX</span></h1>
@@ -137,7 +130,6 @@ button{cursor:pointer;border:0}
  </div>
  <div class="messages" id="messages"></div>
 </section>
-
 <div class="composer" id="composer">
  <div id="imagePreview" class="image-preview hidden">
   <img id="previewImage" src="" alt="Selected photo">
@@ -162,7 +154,6 @@ button{cursor:pointer;border:0}
 </div>
 </main>
 </div>
-
 <script>
 "use strict";
 
@@ -172,6 +163,7 @@ const PRICES={
  Plus:{monthly:749,yearly:8629.20}
 };
 const RESET_TIME=12*60*60*1000;
+const MEMBERSHIP_PORTAL="https://matrix-admin-portal-dun.vercel.app";
 
 function readStorage(key,fallback){
  try{
@@ -308,7 +300,6 @@ function confirmDeleteChat(){
 }
 
 /* MESSAGE DISPLAY */
-
 function renderMessages(){
  messages.innerHTML="";
  const chat=currentChat();
@@ -373,7 +364,6 @@ function fallbackCopy(text){
 }
 
 /* IMAGE ATTACHMENT */
-
 function toggleAttachMenu(){
  document.getElementById("attachMenu").classList.toggle("hidden");
 }
@@ -428,7 +418,6 @@ function removeSelectedImage(){
 }
 
 /* USAGE */
-
 function initUsage(){
  const valid=usage&&typeof usage.start==="number"&&
  Date.now()>=usage.start&&Date.now()-usage.start<RESET_TIME;
@@ -463,7 +452,6 @@ function updateUsageDisplay(){
 }
 
 /* OPENAI BACKEND */
-
 async function sendMessage(){
  if(isSending)return;
  const text=promptBox.value.trim();
@@ -521,7 +509,6 @@ async function sendMessage(){
 }
 
 /* PAGE NAVIGATION */
-
 function showPage(page){
  closeSidebar();
  composer.classList.add("hidden");
@@ -538,7 +525,6 @@ function pageBackButton(){
 }
 
 /* MEMBERSHIP */
-
 function renderMembershipPage(){
  content.innerHTML=`
  <div class="page">
@@ -575,6 +561,8 @@ function renderPlans(period){
   box.appendChild(card);
  });
 }
+
+/* UPDATED MEMBERSHIP BUTTON BEHAVIOUR */
 function selectPlan(name,period){
  if(name==="Free"){
   plan="Free";
@@ -583,13 +571,15 @@ function selectPlan(name,period){
   showPage("membership");
   return;
  }
+
  selectedPlan=name;
  selectedPeriod=period;
- showPage("payment");
+
+ // Both paid membership buttons open the MATRIX portal.
+ window.location.href=MEMBERSHIP_PORTAL;
 }
 
-/* PAYMENT PAGE WITH VERIFIED LOGOS */
-
+/* PAYMENT PAGE - kept for existing code compatibility */
 function renderPaymentPage(){
  const price=PRICES[selectedPlan][selectedPeriod];
  content.innerHTML=`
@@ -600,21 +590,18 @@ function renderPaymentPage(){
  <p class="info">Billing: ${selectedPeriod}</p>
  <div class="card">
  <h3>Total: ৳${price.toFixed(2)}</h3>
-
  <button class="payment-option" onclick="choosePayment('Nagad')">
   <img class="payment-logo"
    src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/nagad.png"
    alt="Nagad logo">
   <span>Nagad</span>
  </button>
-
  <button class="payment-option" onclick="choosePayment('bKash')">
   <img class="payment-logo"
    src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png"
    alt="bKash logo">
   <span>bKash</span>
  </button>
-
  <button class="payment-option" onclick="choosePayment('Others')">
   <span style="font-size:28px">＋</span>
   <span>Others</span>
@@ -628,7 +615,6 @@ function choosePayment(method){
 }
 
 /* USAGE PAGE */
-
 function renderUsagePage(){
  content.innerHTML=`
  <div class="page">
@@ -647,7 +633,6 @@ function renderUsagePage(){
 }
 
 /* ACCOUNT */
-
 function renderProfilePage(){
  const nickname=localStorage.getItem("matrixNickname")||"Guest";
  content.innerHTML=`
@@ -679,7 +664,6 @@ function accountPage(){
 }
 
 /* START MATRIX */
-
 function setupAccount(){
  const nickname=localStorage.getItem("matrixNickname");
  if(nickname){
@@ -699,7 +683,6 @@ if(chats.length>0){
 }
 
 /* SERVICE WORKER */
-
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/sw.js")
