@@ -98,6 +98,31 @@ button{cursor:pointer;border:0}
 .page h2{color:#fff}
 #nicknameDisplay,#usageText,#usageRemaining,#usageReset{color:#ddd}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* COPY NOTIFICATION */
+.copy-toast{
+ position:fixed;
+ bottom:95px;
+ left:50%;
+ transform:translateX(-50%) translateY(10px);
+ background:#fff;
+ color:#222;
+ padding:10px 19px;
+ border-radius:20px;
+ font-size:13px;
+ font-weight:600;
+ box-shadow:0 4px 18px #0005;
+ z-index:99999;
+ opacity:0;
+ visibility:hidden;
+ transition:opacity .2s,transform .2s,visibility .2s;
+ pointer-events:none;
+}
+.copy-toast.show{
+ opacity:1;
+ visibility:visible;
+ transform:translateX(-50%) translateY(0);
+}
 @media(max-width:700px){.sidebar{position:fixed;left:-280px;top:0;bottom:0;box-shadow:5px 0 25px #0008}.sidebar.open{left:0}.welcome{margin-top:55px}}
 </style>
 </head>
@@ -116,6 +141,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   </div>
  </div>
 </div>
+
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <aside class="sidebar" id="sidebar">
  <div class="brand">MATRIX</div>
@@ -199,6 +226,7 @@ let selectedPeriod="monthly";
 let selectedImage=null;
 let isSending=false;
 let pendingDeleteId=null;
+let copyToastTimer=null;
 
 const content=document.getElementById("content");
 const sidebar=document.getElementById("sidebar");
@@ -273,6 +301,48 @@ function confirmDeleteChat(){
  renderHistory();renderMessages();goHome();
 }
 
+/* COPY NOTIFICATION */
+function showCopyToast(message){
+ const toast=document.getElementById("copyToast");
+ toast.textContent=message;
+ toast.classList.add("show");
+ clearTimeout(copyToastTimer);
+ copyToastTimer=setTimeout(()=>{
+  toast.classList.remove("show");
+ },1600);
+}
+
+async function copyText(text){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(text);
+   showCopyToast("Copied");
+   return;
+  }
+
+  const area=document.createElement("textarea");
+  area.value=text;
+  area.setAttribute("readonly","");
+  area.style.position="fixed";
+  area.style.left="-9999px";
+  area.style.top="0";
+  document.body.appendChild(area);
+  area.select();
+  area.setSelectionRange(0,area.value.length);
+  const success=document.execCommand("copy");
+  area.remove();
+
+  if(success){
+   showCopyToast("Copied");
+  }else{
+   showCopyToast("Copy failed");
+  }
+ }catch(error){
+  console.error("MATRIX copy error:",error);
+  showCopyToast("Copy failed");
+ }
+}
+
 /* MESSAGE DISPLAY */
 function renderMessages(){
  messages.innerHTML="";
@@ -293,13 +363,11 @@ function renderMessages(){
    actions.className="response-actions";
 
    const copy=document.createElement("button");
-   copy.className="action-btn";copy.title="Copy";
+   copy.className="action-btn";
+   copy.title="Copy";
+   copy.setAttribute("aria-label","Copy response");
    copy.innerHTML='<svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
-   copy.onclick=()=>{
-    const text=message.text||"";
-    if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert("Copied!")).catch(()=>fallbackCopy(text));
-    else fallbackCopy(text);
-   };
+   copy.onclick=()=>copyText(message.text||"");
 
    const like=document.createElement("button");
    like.className="action-btn"+(message.feedback==="like"?" selected":"");
@@ -327,13 +395,6 @@ function renderMessages(){
   messages.appendChild(div);
  });
  content.scrollTop=content.scrollHeight;
-}
-function fallbackCopy(text){
- const area=document.createElement("textarea");
- area.value=text;document.body.appendChild(area);area.select();
- try{document.execCommand("copy");alert("Copied!")}
- catch(e){alert("Copy failed.")}
- area.remove();
 }
 
 /* IMAGE ATTACHMENT */
@@ -533,7 +594,7 @@ function renderPaymentPage(){
  </div>`;
 }
 function choosePayment(method){
- alert(method+" payments are not available yet. No payment was made.");
+ showCopyToast(method+" payments unavailable");
 }
 
 /* USAGE PAGE */
@@ -577,10 +638,10 @@ function changeNickname(){
  const nick=prompt("Enter your nickname:");
  if(nick&&nick.trim()){
   localStorage.setItem("matrixNickname",nick.trim());
-  alert("Nickname updated!");renderProfilePage();
+  showCopyToast("Nickname updated");renderProfilePage();
  }
 }
-function accountPage(){alert("Login and signup are currently demo-only.")}
+function accountPage(){showCopyToast("Account feature is demo-only")}
 
 /* START MATRIX */
 function setupAccount(){
